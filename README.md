@@ -16,11 +16,16 @@ Stellia is a fictional ticketing business. For its simulated concert *Hẹn gi�
 
 ## Scope and design
 
-**Current status** — The Python classifier requests structured JSON and validates it with Pydantic v2. Offline tests use scripted replies. Live model compatibility is unverified. The lookup tools, agent loop and CLI are still planned.
+The Python classifier and two read-only lookup tools are implemented and tested offline. The agent loop, CLI and live model integration are pending. The demo has no connection to the Flutter app, live inventory, customer accounts or payments.
 
-**Planned for Lab 1:** Only booking status and ticket availability will have lookup tools. Both will read local synthetic JSON for one concert. The demo will have no connection to the Flutter app, live inventory, customer accounts or payments.
+## Read-only tools
 
-The model will choose whether to answer, ask for details or request a tool. Python will validate calls, return observations and enforce turn and repetition limits.
+The concert and ticket categories come from Stellia. Lab 1 adds six fictional bookings in [orders.json](data/orders.json) and a separate static snapshot in [inventory.json](data/inventory.json). All IDs, short phone strings, statuses and remaining counts are synthetic.
+
+- `lookup_order(order_id, phone)` matches both strings exactly on one booking. It returns only the status on success. Unknown orders and incorrect phones both yield `no_match`. This is a demo lookup, not authentication.
+- `lookup_inventory(category)` trims outer whitespace and ignores case. Orbit maps to `standing`, Lunar to `vip` and Star to `standard`. Zero means sold out. An unrecognized name yields `unknown_category`. Counts cannot establish adjacency or reserve seats.
+
+The model will propose calls using `TOOL_DEFINITIONS`. Python's `dispatch_tool(name, arguments)` checks the allowlist and validates decoded arguments with Pydantic before executing a lookup. The future agent loop must also verify that the customer supplied both identifiers.
 
 ## Intent classification
 

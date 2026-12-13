@@ -1,0 +1,8 @@
+[
+  {"order_id": "DEMO-01", "phone": "00001", "category": "vip", "status": "confirmed"},
+  {"order_id": "DEMO-02", "phone": "00002", "category": "standing", "status": "pending"},
+  {"order_id": "DEMO-03", "phone": "00003", "category": "standard", "status": "confirmed"},
+  {"order_id": "DEMO-04", "phone": "00004", "category": "vip", "status": "cancelled"},
+  {"order_id": "DEMO-05", "phone": "00005", "category": "standing", "status": "confirmed"},
+  {"order_id": "DEMO-06", "phone": "00006", "category": "standard", "status": "confirmed"}
+]
