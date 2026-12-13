@@ -11,6 +11,7 @@ import streamlit as st
 from helpdesk import tools
 from helpdesk.agent import safe_query
 from playground import runtime
+from playground.responses import failure, render, vietnamese
 from playground.scenarios import CASES, check
 
 HERE = Path(__file__).parent
@@ -23,6 +24,7 @@ state.setdefault("results", {})
 state.setdefault("pending", None)
 state.setdefault("draft", "")
 state.setdefault("sequence", 0)
+state.setdefault("language", "Auto")
 
 EXAMPLES = [
     ("Booking status", "confirmation_number", "Kiểm tra đơn DEMO-01, số điện thoại 00001."),
@@ -69,11 +71,25 @@ def metrics(items):
     ) + '</div>')
 
 
+def customer(result):
+    text = render(result, state.language)
+    if result.stop_reason == "completed":
+        st.html('<div class="reply">' + "".join(
+            f"<div>{escape(line)}</div>" for line in text.splitlines()
+        ) + "</div>")
+    elif result.stop_reason == "clarification":
+        st.warning(text)
+    elif result.stop_reason == "unsupported":
+        st.info(text)
+    else:
+        st.error(text)
+
+
 def trace(run):
     r = run.result
-    good = r.stop_reason in ("completed", "unsupported", "clarification")
+    badge = {"completed": "good", "unsupported": "info", "clarification": "ask"}.get(r.stop_reason, "bad")
     st.html(f'<div class="row"><span>{r.mode.title()} · {escape(run.model)}</span>'
-            f'<b class="{"good" if good else "bad"}">{escape(r.stop_reason)}</b></div>')
+            f'<b class="{badge}">{escape(r.stop_reason)}</b></div>')
     metrics([("Turns", f"{r.turns} / {run.budget}"), ("Tools", len(r.events)),
              ("Time", f"{run.milliseconds:.1f} ms")])
     st.progress(min(1.0, r.turns / run.budget))
@@ -103,7 +119,9 @@ def trace(run):
             st.html(f'<div class="turn"><b>Turn {turn} · {label}</b>{"".join(items)}</div>')
         else:
             st.caption(f"Turn {turn}  ·  No tool executed")
-    st.html('<div class="section">Final response</div>')
+    st.html('<div class="section">Customer response</div>')
+    customer(r)
+    st.html('<div class="section">Original agent answer</div>')
     st.text(r.answer)
     with st.expander("Raw trace"):
         st.json(asdict(run))
@@ -135,11 +153,12 @@ def inspect_run():
 
 
 def submit(question, budget, real):
-    with st.spinner("Running the agent…"):
+    vi = vietnamese(question, state.language)
+    with st.spinner("Đang kiểm tra yêu cầu…" if vi else "Checking your request…"):
         try:
             run = runtime.execute(question, budget, live_confirmed=real)
         except Exception:
-            st.error("Run failed. Check local configuration and data before trying again.")
+            st.error(failure("configuration" if real else "tool_error", vi))
             return
     state.history.append(run)
     state.selected = len(state.history) - 1
@@ -181,7 +200,7 @@ def composer():
                 state.pending = (question, state.budget)
                 st.rerun()
             else:
-                st.error("OpenRouter is unavailable. Check the model, URL and key locally.")
+                st.error(failure("configuration", vietnamese(question, state.language)))
         else:
             submit(question, state.budget, False)
 
@@ -191,11 +210,14 @@ def playground():
     st.caption("Each question starts a new run. History stays in this session and is never sent as memory.")
     left, right = st.columns([1.6, 1], gap="medium")
     with left.container(border=True, key="studio"):
-        mode, budget, clear = st.columns([2, 1.2, 1], vertical_alignment="bottom")
+        mode, budget, clear = st.columns([2, 1.3, 1], vertical_alignment="bottom")
         mode.selectbox("Model mode", [False, True], format_func=lambda x: "Real · OpenRouter" if x else "Offline · Fake",
                        key="real", disabled=bool(state.pending))
         budget.number_input("Step budget", 1, 12, 6, key="budget", disabled=bool(state.pending))
         clear.button("Clear", icon=":material/restart_alt:", on_click=reset, width="stretch")
+        state.language = st.radio("Reply language", ["Auto", "Vietnamese", "English"],
+                                  index=["Auto", "Vietnamese", "English"].index(state.language),
+                                  horizontal=True, key="reply_language")
         if state.real:
             if runtime.configured():
                 st.caption(f"OpenRouter · {runtime.MODEL} · Confirmation required for every run")
@@ -206,17 +228,14 @@ def playground():
             st.html(f'<div class="welcome"><img alt="" src="data:image/svg+xml;base64,{art}">'
                     '<h2>Ask Stellia</h2><p>Check a booking or explore ticket availability.</p></div>')
         else:
-            with st.container(height=286, border=False, autoscroll=True):
+            with st.container(height=260, border=False, autoscroll=True):
                 for number, run in enumerate(state.history, 1):
                     r = run.result
                     st.caption(f"Run {number:02}  /  {r.mode.title()}  /  {r.stop_reason}")
                     with st.chat_message("user", avatar=":material/person:"):
                         st.text(r.query)
                     with st.chat_message("assistant", avatar=":material/auto_awesome:"):
-                        if r.stop_reason in ("completed", "unsupported", "clarification"):
-                            st.text(r.answer)
-                        else:
-                            st.error(r.answer)
+                        customer(r)
         composer()
     with right:
         inspect_run()

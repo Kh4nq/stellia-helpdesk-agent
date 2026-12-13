@@ -97,6 +97,30 @@ def test_explorer(app):
     assert "order_id" in app.json[0].value
 
 
+def test_reply_override_preserves_trace_and_does_not_rerun(app, monkeypatch):
+    execute = Mock(wraps=runtime.execute)
+    monkeypatch.setattr(runtime, "execute", execute)
+    click(app, "Conditional lookup")
+    click(app, "Run agent")
+    original = app.json[-1].value
+    assert "standard: sold out" in original
+    assert sum("Hạng Lunar còn 3 vé." in h.body for h in app.get("html")) == 2
+    app.radio[0].set_value("English").run()
+    assert sum("Lunar has 3 tickets left." in h.body for h in app.get("html")) == 2
+    assert app.json[-1].value == original
+    execute.assert_called_once()
+
+
+def test_refund_and_localized_settings_error(app):
+    app.radio[0].set_value("Vietnamese").run()
+    click(app, "Refund request")
+    click(app, "Run agent")
+    assert "chưa hỗ trợ hoàn vé" in app.info[0].value
+    app.selectbox[0].select(True).run()
+    click(app, "Review live run")
+    assert "cấu hình" in app.error[0].value
+
+
 def test_test_center(app, monkeypatch):
     click(app, "Test Center")
     for i in range(1, 13):

@@ -1,11 +1,12 @@
 # Project checkpoint · 2026-12-14
 
-**Phase 06 complete locally on `feature/agent-playground`. Awaiting owner testing and external review.**
+**Phase 06B complete on `feature/agent-playground`. Extended edition for external review.**
 
-- Approved baseline is `9dbd036` on private `main`. Leave the five Lab 1 commits unchanged. No merge, push, deployment or publication of this branch is authorized.
+- Official public baseline is `9dbd036` on `main` with annotated tag `lab1-v1.0`. Preserve the five Lab 1 commits. Keep the optional extension separate.
 - Optional Streamlit entry point is `playground/app.py`. See README for setup. All interactive runs and scenario checks use the existing agent. No core, fixture or submission trace edits.
-- Passed 12 offline scenarios, 97 original tests and 21 integration tests. Streamlit AppTest covered reruns, cancellation, mocked live confirmation, invalid configuration, selection, reset, batching and Test Center controls. Local headless Chrome verified desktop rendering and captured screenshots outside Git.
-- Phase 06 used zero live requests. Six remain from the earlier budget. Live HTTP counts are unavailable in the UI. Recheck authorization before any live tests.
+- The bilingual renderer uses structured observations and stop reasons. Inspector retains the original answer, tool batches and raw trace. Auto defaults to English when uncertain. UI history is session-only.
+- Passed 12 deterministic scenarios and 148 offline tests (97 Lab 1 and 51 extension checks). AppTest covered language overrides, unchanged traces, mocked live confirmation and error states. Local Chrome verified desktop layouts at 1440 and 1024 pixels.
+- No live inference was used during this refinement. Remaining quota is unknown. Live HTTP counts are unavailable in the UI.
 
 ## Lab 1 baseline
 

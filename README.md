@@ -6,7 +6,7 @@ Stellia is a fictional ticketing business. For its simulated concert *Háº¹n giá»
 
 ## Local Agent Playground
 
-This optional Streamlit interface lives on `feature/agent-playground`. The approved Lab 1 submission stays on `main`. From the repository root, with Python 3.10+ and your preferred virtual environment active, run in PowerShell
+This optional Streamlit interface lives on `feature/agent-playground`. The [official Lab 1 submission](https://github.com/Kh4nq/stellia-helpdesk-agent/tree/main) stays on `main`. From the repository root, with Python 3.10+ and your preferred virtual environment active, run in PowerShell
 
 ```powershell
 python -m pip install -r playground/requirements.txt
@@ -15,9 +15,11 @@ python -m streamlit run playground/app.py --server.address 127.0.0.1 --server.po
 
 Open [localhost](http://127.0.0.1:8501) and choose **Conditional lookup**, then **Run agent**. Stop the server with Ctrl+C. Restart after configuration or code changes. The project disables file watching and usage statistics.
 
+Choose **Auto**, **Vietnamese** or **English** for customer replies. Auto uses Vietnamese characters and a few common unaccented phrases, defaulting to English for ambiguous text. Changing language rerenders existing results without a new model call. The deterministic renderer in `playground/responses.py` reads the stop reason, classification and verified observations. It maps categories to customer names and keeps the original agent answer and trace available in the Inspector.
+
 - **Playground and Inspector** call `run_agent` once per submission through `playground/runtime.py`. The UI keeps previous results only in the current session. Pick a run to inspect its sanitized trace. Calls grouped under one model turn were proposed together. Separate turns alone cannot establish why a model made a decision.
 - **Data Explorer** reads both JSON fixtures and the tool registry directly. No editing or reservations are available.
-- **Test Center** runs one or all 12 deterministic cases in `playground/scenarios.py`. Scripted proposals exercise difficult failure paths through the same harness. The conditional offline checks demonstrate the fake model's behavior. The real model batched the calls in TC02. **Run pytest** starts the original 97 tests in a separate process with a 90-second timeout. Only progress and counts are shown. For full diagnostics and the 21 integration checks run `python -m pytest -q tests playground/tests`.
+- **Test Center** runs one or all 12 deterministic cases in `playground/scenarios.py`. Scripted proposals exercise failure paths through the same harness. The real model batched the calls in TC02. **Run pytest** starts the original 97 tests in a separate process with a 90-second timeout. For full diagnostics and 51 additional checks run `python -m pytest -q tests playground/tests`.
 
 Offline is the default. Use only synthetic data. For an authorized live run, configure the local environment as described below using `https://openrouter.ai/api/v1` and `openai/gpt-4o-mini`. Select **Real**, review the question and cost bound, then confirm once. Each run needs fresh confirmation. No automatic fallback or quota tracking is provided. The UI counts model invocations as classification attempts plus loop turns. The core does not expose live HTTP request counts. Measured time includes the agent run only.
 
