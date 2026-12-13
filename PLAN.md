@@ -19,11 +19,11 @@ The original [Stellia](https://github.com/Kh4nq/stellia) checkout at `dda6d0e` p
 
 ## Approved design
 
-Use a small Python package `helpdesk/` with `cli.py`, `schemas.py`, `llm.py`, `tools.py` and `agent.py`. Keep fixtures in `data/orders.json` and `data/inventory.json`, tests in `tests/`, dependencies in `requirements.txt` and submission output in `runs/buoi1.txt`.
+Use a small Python package `helpdesk/` with `schemas.py`, `classifier.py` and `llm.py`. Add `tools.py`, `agent.py` and `cli.py` in later phases. Keep fixtures in `data/orders.json` and `data/inventory.json`, tests in `tests/`, dependencies in `requirements.txt` and submission output in `runs/buoi1.txt`.
 
 1. The CLI passes one question to the classifier. Request structured JSON and validate with Pydantic v2. Always include `order_id` and `phone`. Use JSON `null` (Python `None`) for each identifier absent from the question. Never fabricate identifiers. Preserve phone numbers as strings, including leading zeros. Allow one correction after invalid output, then report failure. Count preprocessing separately from the loop budget.
 2. Provide the original question and validated fields as context. The LLM generates one reply per turn. The agent combines that model with a Python harness that manages history, tools and stopping. The model chooses the next action from observations. A fixed intent-to-tool switch would remove that choice.
-3. Use a shared `chat(messages, tools=None, json_schema=None)` interface returning content and a list of calls with ID, name and arguments. Structured output describes the request. Function calling proposes actions. Default to a deterministic offline fake model. Real mode uses the OpenAI SDK with OpenRouter, following `common/llm.py`. Never silently switch modes.
+3. Inject `chat(messages, json_schema=...)` returning content and tool calls. Use scripted replies offline. Explicit live mode uses an OpenAI-compatible HTTPS endpoint configured through `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`. Verify strict JSON Schema support before live classification. In Phase 04, extend the interface with optional tool definitions and normalize each proposed call to ID, name and arguments. Verify function calling separately. Never silently switch modes.
 4. Append the assistant reply. Without calls, finish on a meaningful answer, clarification or limitation. Treat empty output as an error. For each proposed call, validate the name and arguments before execution. Append the result with its call ID, then let the model decide again. Keep history within one query.
 5. Count each loop model turn as one step, including the final reply. The default budget is six turns. Independently count calls by name and sorted JSON arguments across the run. Block the third identical call before execution, even if its ID changes. Report budget, repetition or provider failure explicitly. Never claim success on an incomplete run.
 
@@ -69,6 +69,6 @@ Follow screenshot item 5 and the trace examples in s1_03 and s1_04. Run the CLI 
 
 ## Review decisions
 
-Prefer actual OpenRouter traces for submission, subject to API availability and owner approval. Choose the model before Phase 05. If live runs are unavailable, clearly label any offline evidence and confirm the submission choice with the owner. Offline runs demonstrate harness behavior only. Obtain approval before paid calls or sending data to a model provider.
+Prefer actual model traces for submission, subject to API availability and owner approval. The provider, endpoint, model and capabilities are unconfirmed. If live runs are unavailable, clearly label any offline evidence and confirm the submission choice with the owner. Offline runs demonstrate harness behavior only. Obtain approval before paid calls or sending data to a model provider.
 
 Excluded from Lab 1 are Flutter integration, writes, payment or refund processing, QR issuance, databases, persistent memory, web UI, retrieval, MCP, agent frameworks and multi-agent orchestration. The group project is separate.

@@ -16,8 +16,16 @@ Stellia is a fictional ticketing business. For its simulated concert *Hẹn gi�
 
 ## Scope and design
 
-**Current status:** This repository documents the business and five request types. No customer queries can be processed yet.
+**Current status** — The Python classifier requests structured JSON and validates it with Pydantic v2. Offline tests use scripted replies. Live model compatibility is unverified. The lookup tools, agent loop and CLI are still planned.
 
 **Planned for Lab 1:** Only booking status and ticket availability will have lookup tools. Both will read local synthetic JSON for one concert. The demo will have no connection to the Flutter app, live inventory, customer accounts or payments.
 
-The CLI will validate intent data with Pydantic v2. A model will then choose whether to answer, ask for details or request a tool. Python will validate calls, return observations to the model and enforce turn and repetition limits. Tests will use a deterministic fake model. Real runs will use OpenRouter.
+The model will choose whether to answer, ask for details or request a tool. Python will validate calls, return observations and enforce turn and repetition limits.
+
+## Intent classification
+
+With Python 3.10+ in a virtual environment, run `python -m pip install -r requirements.txt` and `python -m pytest -q`. Tests require no API key or network access.
+
+`classify(question, chat)` requires all three keys. Missing identifiers are JSON `null` (Python `None`). The classifier checks exact, case-sensitive tokens in the original question. Order IDs allow ASCII letters and digits with internal hyphens. Phones must be contiguous ASCII digits. No trimming, regrouping or country-code conversion is applied. A token match cannot prove what the token means. Invalid output gets one correction attempt before `ClassificationError`.
+
+For an approved live run, pass `helpdesk.llm.chat` explicitly. Set `LLM_BASE_URL` (HTTPS API root including any version prefix), `LLM_API_KEY` and `LLM_MODEL` in the process environment. The adapter appends `/chat/completions` and requests strict JSON Schema output. Confirm provider support first. `.env.example` lists variable names only. Local files are not loaded automatically.
