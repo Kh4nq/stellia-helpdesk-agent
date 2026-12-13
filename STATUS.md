@@ -20,4 +20,4 @@
 - OpenRouter accepted schema requests and tool round trips. Phase 05 used 18 of 24 requests across both providers (4 earlier failures and 14 OpenRouter requests including reruns and the supplementary check).
 - Three official real traces are in `runs/buoi1.txt`. TC01 confirmed DEMO-01. TC02 returned Star 0 and Lunar 3 in one batch. TC03 reported unsupported refunds without a tool call.
 - The TC02 rerun and supplementary Lunar-first run both batched the lookups. Star was unnecessary in the latter. The reviewer accepted the TC02 limitation. Answer checks cannot ensure tool relevance, conditional ordering or provider-side schema enforcement.
-- All 97 offline tests passed. Earlier runs remain in ignored local backups. Review the five commits and three traces before approving publication. Keep the repository private until explicit approval.
+- All 97 original tests passed on the tagged revision. The official repository and optional Playground branch are public. No deployment or automatic course submission is part of this release.
