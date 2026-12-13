@@ -1,6 +1,13 @@
 # Project checkpoint · 2026-12-14
 
-**Phase 05 complete. Awaiting final external review before public release.**
+**Phase 06 complete locally on `feature/agent-playground`. Awaiting owner testing and external review.**
+
+- Approved baseline is `9dbd036` on private `main`. Leave the five Lab 1 commits unchanged. No merge, push, deployment or publication of this branch is authorized.
+- Optional Streamlit entry point is `playground/app.py`. See README for setup. All interactive runs and scenario checks use the existing agent. No core, fixture or submission trace edits.
+- Passed 12 offline scenarios, 97 original tests and 21 integration tests. Streamlit AppTest covered reruns, cancellation, mocked live confirmation, invalid configuration, selection, reset, batching and Test Center controls. Local headless Chrome verified desktop rendering and captured screenshots outside Git.
+- Phase 06 used zero live requests. Six remain from the earlier budget. Live HTTP counts are unavailable in the UI. Recheck authorization before any live tests.
+
+## Lab 1 baseline
 
 - Finalized the README for requirement 1 with five customer requests and two planned lookups. Included setup documentation, ignore rules and the per-phase GitHub review process in the first assignment change.
 - The screenshot requires five separate commits, three actual query outputs in `runs/buoi1.txt` and a public repository link. Deadline shown is 15 December 2026 at 00:00.

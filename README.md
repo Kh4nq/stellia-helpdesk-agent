@@ -4,6 +4,23 @@ Stellia Helpdesk Agent is a standalone educational extension of [Stellia](https:
 
 Stellia is a fictional ticketing business. For its simulated concert *Hẹn giữa những vì sao* at Stellia Arena in Ho Chi Minh City, customers choose standing admission (Orbit) or numbered seats (Lunar VIP and Star standard), complete a simulated checkout and view digital tickets.
 
+## Local Agent Playground
+
+This optional Streamlit interface lives on `feature/agent-playground`. The approved Lab 1 submission stays on `main`. From the repository root, with Python 3.10+ and your preferred virtual environment active, run in PowerShell
+
+```powershell
+python -m pip install -r playground/requirements.txt
+python -m streamlit run playground/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open [localhost](http://127.0.0.1:8501) and choose **Conditional lookup**, then **Run agent**. Stop the server with Ctrl+C. Restart after configuration or code changes. The project disables file watching and usage statistics.
+
+- **Playground and Inspector** call `run_agent` once per submission through `playground/runtime.py`. The UI keeps previous results only in the current session. Pick a run to inspect its sanitized trace. Calls grouped under one model turn were proposed together. Separate turns alone cannot establish why a model made a decision.
+- **Data Explorer** reads both JSON fixtures and the tool registry directly. No editing or reservations are available.
+- **Test Center** runs one or all 12 deterministic cases in `playground/scenarios.py`. Scripted proposals exercise difficult failure paths through the same harness. The conditional offline checks demonstrate the fake model's behavior. The real model batched the calls in TC02. **Run pytest** starts the original 97 tests in a separate process with a 90-second timeout. Only progress and counts are shown. For full diagnostics and the 21 integration checks run `python -m pytest -q tests playground/tests`.
+
+Offline is the default. Use only synthetic data. For an authorized live run, configure the local environment as described below using `https://openrouter.ai/api/v1` and `openai/gpt-4o-mini`. Select **Real**, review the question and cost bound, then confirm once. Each run needs fresh confirmation. No automatic fallback or quota tracking is provided. The UI counts model invocations as classification attempts plus loop turns. The core does not expose live HTTP request counts. Measured time includes the agent run only.
+
 ## Common customer requests
 
 | Request | Example | Handling |

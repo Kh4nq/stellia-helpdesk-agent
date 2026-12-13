@@ -1,0 +1,55 @@
+[data-testid="stHeader"], #MainMenu, footer {display:none}
+.stMainBlockContainer {padding: 1.05rem 4.5vw 3.5rem; max-width:1470px}
+.stMain {background:radial-gradient(ellipse at 55% -45%,#201941 0%,transparent 58%),#090d19}
+.st-key-navbar {padding-bottom:15px;border-bottom:1px solid #282e44;margin-bottom:12px}
+.brand {font-size:24px;letter-spacing:-.9px;font-weight:730;line-height:34px}
+.brand span {font-size:32px;vertical-align:middle;color:#bb9cff;margin-right:6px}
+.local {font-size:13px;text-align:right;color:#bcc5de}
+.local i {display:inline-block;width:7px;height:7px;border-radius:100%;background:#59e6bc;box-shadow:0 0 9px #3ce8b461;margin-right:5px}
+.st-key-navbar button p {font-size:14px;font-weight:550}
+.st-key-navbar button[kind=primary] {background:#292249!important;color:#cbb8ff!important;border:1px solid #483677!important;box-shadow:none}
+.st-key-navbar button[kind=tertiary] {color:#b5bdd6}
+h1 {font-size:clamp(28px,2.4vw,36px)!important;letter-spacing:-1.25px;padding:0!important;line-height:1.22!important}
+h3 {font-size:19px!important;letter-spacing:-.4px;padding:0!important}
+[data-testid="stCaptionContainer"] p, small {color:#a6afca;font-size:14px;line-height:1.5}
+[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stVerticalBlock"][class*="st-key-inspector"] {border-radius:18px}
+[data-testid="stVerticalBlock"][class*="st-key-studio"], .st-key-inspector,
+[data-testid="stVerticalBlockBorderWrapper"]:has(>div>div.st-key-studio) {background:#111729}
+.st-key-studio,.st-key-inspector {padding:1.3rem!important;border-radius:16px!important}
+button[kind=primary], button[kind=primaryFormSubmit] {background:linear-gradient(110deg,#714bee,#9163ff);box-shadow:0 4px 15px #6035ea26;color:white;border:none}
+button:hover {filter:brightness(1.14)}
+.st-key-examples {gap:7px!important}
+.st-key-examples button {border-radius:22px;min-height:33px;background:#181e34;color:#d2d6ed;border:1px solid #303852;padding:.25rem .68rem}
+.st-key-examples button p {font-size:13px}
+.st-key-examples button span[data-testid="stIconMaterial"] {color:#b597ff;font-size:17px}
+textarea {font-size:16px!important}
+.panel-title {font-weight:650;font-size:19px;letter-spacing:-.5px;margin:4px 0 10px}
+.panel-title span {color:#b69cff;margin-right:5px}
+.metrics {display:grid; grid-template-columns:1fr 1fr 1.2fr;border:1px solid #2a324b;border-radius:12px;background:#0d1222;padding:14px 0}
+.metrics div {padding-left:16px;border-left:1px solid #28314a}
+.metrics div:first-child {border-left:none}
+.metrics small,.ticket small,.section {font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:1.4px;color:#aab3cf}
+.metrics strong,.ticket strong {display:block;font-size:20px;letter-spacing:-.6px;font-weight:600;margin-top:3px}
+.section {margin:15px 0 5px}
+.fields {display:flex;gap:18px;flex-wrap:wrap}
+.fields code,.turn code {display:block;color:#c4b2ff;font-size:13px;overflow-wrap:anywhere}
+.turn {border-left:2px solid #9676ff;background:#0d1222;padding:11px 14px;border-radius:2px 10px 10px 2px}
+.turn b {font-size:14px}
+.turn small {display:block;margin-top:7px;font-size:12px}
+.turn small + code {color:#88d9c7}
+.step {display:flex;gap:15px;position:relative;align-items:flex-start;font-weight:550;padding:6px 0 10px}
+.step b {font:13px monospace;color:#c6aeff;background:#292244;border:1px solid #423564;border-radius:10px;padding:9px}
+.step small {display:block;font-weight:400;margin-top:3px}
+.step:after {content:'';position:absolute;left:17px;top:44px;height:36px;border-left:1px dashed #534872}
+.step.end:after {display:none}
+.row {display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;align-items:center;color:#bdc6da;font-size:14px}
+.good,.bad {display:inline-block;border-radius:20px;background:#143333;color:#79ebc5;font:600 13px sans-serif;padding:5px 11px}
+.bad {background:#432a39;color:#ffabb8}
+.ticket {padding:20px 24px;background:linear-gradient(130deg,#221d42,#11182b);border:1px solid #373456;border-radius:16px;margin:6px 0}
+.ticket strong {font-size:27px;margin:5px 0 14px}
+.welcome {text-align:center;padding:18px 0 26px;background:radial-gradient(ellipse closest-side,#31215b60,transparent)}
+.welcome img {width:min(100%,430px);height:140px}
+.welcome h2 {font-size:25px!important;letter-spacing:-.9px;padding:0 0 6px!important}
+.welcome p {color:#aeb8d3;font-size:15px;margin:0}
+@media(max-width:1050px){.stMainBlockContainer{padding:1rem 2.5vw}.st-key-inspector,.st-key-studio{padding:.85rem!important}.metrics div{padding-left:8px}.metrics strong{font-size:16px}}
+@media(max-width:760px){.local{display:none}.st-key-navbar button p{font-size:12px}.stMainBlockContainer{padding:1rem}.welcome img{height:100px}}
