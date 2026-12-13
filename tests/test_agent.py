@@ -44,6 +44,15 @@ def test_no_call_final_after_classifier_correction(dispatch):
     dispatch.assert_not_called()
 
 
+@pytest.mark.parametrize("question", ["Xin hoàn tiền vé Lunar", "Hoàn lại vé Star được không?"])
+def test_offline_refund_with_named_category_does_not_trigger_lookup(question, dispatch):
+    result = run_agent(question)
+    assert result.classification["intent"] == "refund"
+    assert result.stop_reason == "unsupported"
+    assert "No refund was issued" in result.answer
+    dispatch.assert_not_called()
+
+
 def test_observation_changes_next_action(dispatch):
     sold_out = run_agent("Any Star or Lunar tickets?")
     assert sold_out.stop_reason == "completed"

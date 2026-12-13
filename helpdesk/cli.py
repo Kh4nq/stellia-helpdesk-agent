@@ -18,6 +18,11 @@ def main() -> int:
     if args.budget < 1 or not args.question.strip():
         parser.error("Use a positive budget and a non-empty question.")
 
+    if args.real:
+        try:
+            llm.load_config()
+        except (OSError, UnicodeError):
+            parser.error("Could not read the project configuration.")
     result = run_agent(args.question, budget=args.budget, chat=llm.chat if args.real else fake_chat)
     print("Mode:", result.mode)
     if args.trace:

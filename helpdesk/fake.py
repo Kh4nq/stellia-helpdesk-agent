@@ -1,4 +1,4 @@
-"""Small English demo script for offline tests, with no network or provider fallback."""
+"""Small demo script for offline tests, with no network or provider fallback."""
 
 import json
 import re
@@ -11,7 +11,7 @@ def fake_chat(messages, *, json_schema=None, tools=None):
         order = re.search(r"\bDEMO-\d+\b", question)
         phone = re.search(r"\b0000\d\b", question)
         text = question.lower()
-        if "refund" in text:
+        if "refund" in text or re.search(r"\bhoàn (?:lại |trả )?(?:vé|tiền)\b", text):
             intent = "refund"
         elif "qr" in text:
             intent = "ticket_issue"

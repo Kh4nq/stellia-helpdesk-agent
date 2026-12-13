@@ -1,0 +1,40 @@
+Stellia Helpdesk Agent | Lab 1
+Notes (not CLI output)
+OpenRouter model: openai/gpt-4o-mini
+Command: python -m helpdesk.cli --real --trace "<query>"
+
+TC02 requested both categories in turn 1 before either observation reached
+the model. The counts were correct, but this run did not demonstrate a
+conditional second lookup. A rerun with an explicit dependency instruction
+produced identical CLI output. TC01 and the initial TC02 preceded that
+instruction. TC03 used the updated prompt and made no tool calls.
+
+--- TC01 | CLI output ---
+Mode: real
+Query: "Kiểm tra đơn DEMO-01, số điện thoại 00001."
+Classification: {"intent": "order_status", "order_id": "DEMO-01", "phone": "00001"}
+Classification attempts: 1
+Turn 1: lookup_order({"order_id": "DEMO-01", "phone": "00001"}) -> {"ok": true, "status": "confirmed"}
+Loop turns: 2
+Answer: Booking status: confirmed.
+Stop: completed
+
+--- TC02 | CLI output ---
+Mode: real
+Query: "Hạng Star còn vé không? Nếu hết thì kiểm tra Lunar giúp tôi."
+Classification: {"intent": "availability", "order_id": null, "phone": null}
+Classification attempts: 1
+Turn 1: lookup_inventory({"category": "standard"}) -> {"ok": true, "category": "standard", "remaining": 0}
+Turn 1: lookup_inventory({"category": "vip"}) -> {"ok": true, "category": "vip", "remaining": 3}
+Loop turns: 2
+Answer: standard: 0 tickets remaining. vip: 3 tickets remaining.
+Stop: completed
+
+--- TC03 | CLI output ---
+Mode: real
+Query: "Tôi muốn hoàn lại vé Orbit đã mua."
+Classification: {"intent": "refund", "order_id": null, "phone": null}
+Classification attempts: 1
+Loop turns: 1
+Answer: Refunds are outside this demo. No refund was issued.
+Stop: unsupported

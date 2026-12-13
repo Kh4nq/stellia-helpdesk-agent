@@ -1,6 +1,6 @@
 # Project checkpoint · 2026-12-14
 
-**Phase 04 complete. Awaiting external review before Phase 05.**
+**Phase 05 complete. Awaiting final external review before public release.**
 
 - Finalized the README for requirement 1 with five customer requests and two planned lookups. Included setup documentation, ignore rules and the per-phase GitHub review process in the first assignment change.
 - The screenshot requires five separate commits, three actual query outputs in `runs/buoi1.txt` and a public repository link. Deadline shown is 15 December 2026 at 00:00.
@@ -9,7 +9,7 @@
 - Implemented the strict three-field classifier, exact identifier matching against the original input and one bounded correction. Token presence cannot establish intent accuracy or identifier ownership. Formatted phone numbers are outside the supported format.
 - Implemented two read-only tools, function definitions and allowlisted dispatch with strict Pydantic argument checks. Order mismatches share one generic error. Category aliases normalize before lookup.
 - Added a model-driven loop, offline demo, explicit real adapter, CLI and safe observation summaries. Six turns by default exclude classification. Allow four calls per turn and block the third identical valid call before execution, including normalized aliases within a batch.
-- Offline verification via `python -m pytest -q` passed 94 tests including the prior 60. Mocked HTTPS verified classification, multiple function calls and correlated observations. CLI confirmed DEMO-01 in two turns, checked Star then Lunar in three, and exited 1 with `budget_exhausted` after one Orbit turn. No live model calls.
-- The provider, endpoint, model and support for strict JSON Schema and function calling remain unverified. Real runs require explicit configuration and approval. Prefer approved live traces in Phase 05.
-- Commit 4 of 5 targets private `origin/main` after approved Phase 03 commit `33f6308`. Public release requires separate approval.
-- No submission file created. After Phase 05 approval, confirm execution mode and permission for live calls before capturing three synthetic queries. Review traces for disclosure before committing.
+- OpenRouter accepted schema requests and tool round trips. Phase 05 used 18 of 24 requests across both providers (4 earlier failures and 14 OpenRouter requests including reruns and the supplementary check).
+- Three official real traces are in `runs/buoi1.txt`. TC01 confirmed DEMO-01. TC02 returned Star 0 and Lunar 3 in one batch. TC03 reported unsupported refunds without a tool call.
+- The TC02 rerun and supplementary Lunar-first run both batched the lookups. Star was unnecessary in the latter. The reviewer accepted the TC02 limitation. Answer checks cannot ensure tool relevance, conditional ordering or provider-side schema enforcement.
+- All 97 offline tests passed. Earlier runs remain in ignored local backups. Review the five commits and three traces before approving publication. Keep the repository private until explicit approval.

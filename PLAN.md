@@ -29,6 +29,7 @@ Use a small Python package `helpdesk/` with `schemas.py`, `classifier.py`, `llm.
 
 ### Tool contracts and boundaries
 
+- Ask the model to wait for prerequisite observations while permitting independent calls in one turn. This instruction cannot guarantee ordering. Verify conditional behavior from actual tool turns and history.
 - `lookup_order(order_id, phone)` requires both synthetic strings for a match. Ask for missing values. Return minimal status or a generic no-match result. This pairing is a demo convention, without real authentication.
 - `lookup_inventory(category)` accepts `standing`, `vip` or `standard` for the single event. Map display names to these categories. Ask which category if unclear. Return the remaining count, distinguishing zero from an unknown category.
 - Only execute these two functions. Reject invalid arguments, unknown tools and guessed identifiers. Ground factual lookup answers in observations. For refunds, ticket or QR issues, event questions and unrelated requests, state limitations without inventing policies, facts or completed actions.
@@ -69,6 +70,6 @@ Follow screenshot item 5 and the trace examples in s1_03 and s1_04. Run the CLI 
 
 ## Review decisions
 
-Prefer actual model traces for submission, subject to API availability and owner approval. The provider, endpoint, model and capabilities are unconfirmed. If live runs are unavailable, clearly label any offline evidence and confirm the submission choice with the owner. Offline runs demonstrate harness behavior only. Obtain approval before paid calls or sending data to a model provider.
+The approved live runs used OpenRouter with `openai/gpt-4o-mini`. Keep three official traces in `runs/buoi1.txt`. The reviewer accepted TC02 batching as an experimental limitation. The supplementary reverse-order check is documented in README. Retain parallel call support and require approval for further paid runs or external transfers.
 
 Excluded from Lab 1 are Flutter integration, writes, payment or refund processing, QR issuance, databases, persistent memory, web UI, retrieval, MCP, agent frameworks and multi-agent orchestration. The group project is separate.

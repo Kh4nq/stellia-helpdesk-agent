@@ -1,5 +1,6 @@
 import io
 import json
+import os
 from unittest.mock import Mock
 
 import pytest
@@ -8,6 +9,20 @@ from helpdesk import llm
 from helpdesk.agent import run_agent
 from helpdesk.classifier import classify
 from helpdesk.tools import TOOL_DEFINITIONS
+
+
+def test_config_uses_project_file_and_preserves_process_settings(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "__file__", str(tmp_path / "helpdesk" / "llm.py"))
+    monkeypatch.setattr(os, "environ", {"LLM_MODEL": "shell-model"})
+    (tmp_path / ".env").write_text(
+        'LLM_BASE_URL="https://example.invalid/v1"\nLLM_MODEL=file-model\n'
+        'LLM_API_KEY=demo-${LLM_MODEL}\nUNRELATED_SETTING=ignore\n', encoding="utf-8-sig"
+    )
+    llm.load_config()
+    assert os.environ["LLM_BASE_URL"] == "https://example.invalid/v1"
+    assert os.environ["LLM_MODEL"] == "shell-model"
+    assert os.environ["LLM_API_KEY"] == "demo-${LLM_MODEL}"
+    assert "UNRELATED_SETTING" not in os.environ
 
 
 def test_missing_configuration_never_connects(monkeypatch):

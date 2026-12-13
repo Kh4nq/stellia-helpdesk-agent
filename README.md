@@ -16,7 +16,7 @@ Stellia is a fictional ticketing business. For its simulated concert *Háº¹n giá»
 
 ## Run locally
 
-Use Python 3.10+ in a virtual environment. From the repository root run
+Use Python 3.10+ from the repository root. Create a virtual environment with `python -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS/Linux. Then run
 
 ```sh
 python -m pip install -r requirements.txt
@@ -26,7 +26,9 @@ python -m helpdesk.cli --trace "Any Star or Lunar tickets left?"
 python -m helpdesk.cli --budget 1 --trace "Any Orbit tickets left?"
 ```
 
-The default offline model follows a small English demo script. It checks Lunar only if Star is sold out in the second example. This demonstrates how the harness handles observations. It does not evaluate language understanding. The last command intentionally exhausts the budget and exits with code 1. Use `--help` for options.
+The default offline model follows a deterministic script with limited English and Vietnamese patterns. It checks Lunar only if Star is sold out in the second example. The last command intentionally exhausts the budget and exits with code 1. Use `--help` for options.
+
+The offline suite passed all 97 tests. See the [three live CLI traces](runs/buoi1.txt) for exact questions and results. To reproduce a case, pass its query to `python -m helpdesk.cli --real --trace` after configuring the provider below. Model decisions may vary.
 
 Use only synthetic questions. Traces show the query, classification, attempts, loop turns, executed calls, observations, answer and stop reason. Masking is limited to common sensitive patterns and non-demo identifiers. Never put secrets or personal data in the CLI or shell history.
 
@@ -44,14 +46,16 @@ The concert and ticket categories come from Stellia. Lab 1 adds six fictional bo
 - `lookup_order(order_id, phone)` matches both strings exactly on one booking. It returns only the status on success. Unknown orders and incorrect phones both yield `no_match`. This is a demo lookup, not authentication.
 - `lookup_inventory(category)` trims outer whitespace and ignores case. Orbit maps to `standing`, Lunar to `vip` and Star to `standard`. Zero means sold out. An unrecognized name yields `unknown_category`. Counts cannot establish adjacency or reserve seats.
 
-Order IDs are case-sensitive. Phones must be contiguous ASCII digits including leading zeros. Exact token checks cannot prove ownership. The demo has no connection to the Flutter app, live inventory, customer accounts or payments.
+Order IDs are case-sensitive. Phones must be contiguous ASCII digits including leading zeros. Exact token checks cannot prove ownership. Answer checks compare facts with observations. A model can still choose an irrelevant tool or the wrong category and accurately report that unrelated result. The demo has no connection to the Flutter app, live inventory, customer accounts or payments.
 
 ## Optional live capability check
 
-Live compatibility is unverified. Only after approval, set `LLM_BASE_URL` (trusted HTTPS API root with version prefix), `LLM_MODEL` and `LLM_API_KEY` privately in the process environment. The client appends `/chat/completions`. `.env.example` lists names only. Files are not loaded automatically.
+OpenRouter accepted schema and tool requests with `openai/gpt-4o-mini`. Set `LLM_BASE_URL` (trusted HTTPS API root with version prefix), `LLM_MODEL` (exact provider model ID) and `LLM_API_KEY` in the process environment or copy `.env.example` to a private, ignored `.env` at the repository root. Never commit that file. Only `--real` loads it. Process settings take precedence. The client appends `/chat/completions`. Run only with permission to send synthetic data and use quota.
 
 ```sh
 python -m helpdesk.cli --real --budget 2 --trace "Any Lunar tickets left?"
 ```
 
-This sends synthetic data and can consume up to four requests. Check for a validated `availability` classification, an executed `lookup_inventory` call returning three VIP tickets, and a completed answer after the observation. A valid response alone cannot prove strict schema enforcement. Verify the provider's declared capabilities separately. Errors never trigger an offline fallback.
+The example can consume up to four requests including classification. Errors never trigger an offline fallback. TC01 confirmed the booking. TC03 explained that refunds are unsupported without invoking a tool.
+
+**Conditional lookup limitation.** In TC02 the model requested Star (0 left) and Lunar (3 left) in one turn. It did so again after an explicit instruction to wait for prerequisite observations. A supplementary query asked for Lunar first and Star only if Lunar had sold out. The model again requested both together. Lunar had three tickets, so the Star lookup was unnecessary. Prompt instructions cannot guarantee conditional ordering.

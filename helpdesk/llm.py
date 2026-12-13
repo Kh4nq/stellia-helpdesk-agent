@@ -3,10 +3,22 @@
 import json
 import os
 from http.client import HTTPException, HTTPSConnection
+from pathlib import Path
 from urllib.parse import urlsplit
+
+from dotenv import dotenv_values
 
 
 MAX_CALLS = 4
+
+
+def load_config() -> None:
+    """Read only the project .env, without expanding variables or overriding the shell."""
+    path = Path(__file__).resolve().parent.parent / ".env"
+    values = dotenv_values(path, encoding="utf-8-sig", interpolate=False)
+    for name in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
+        if values.get(name):
+            os.environ.setdefault(name, values[name])
 
 
 class ReplyError(ValueError):
